@@ -1,6 +1,6 @@
 // 部署設定：GAS 網頁應用程式的 /exec 網址貼在這裡。留空時會使用 data/content.json 的內建資料，AI 也會改用本機台詞。
 export const CONFIG = {
-  GAS_API_URL: '',
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbznJfuDigdyqcBfzMaxYXxjaDHYXslE1keZSkAT5LUHWDPZ9ofxYpCOh-rzMe7CXejjkA/exec',
   // 讀取 GAS 內容的最長等待時間（毫秒），超過就改用快取或內建資料
   FETCH_TIMEOUT_MS: 9000,
   // AI（故事館判定、解籤）最長等待時間
