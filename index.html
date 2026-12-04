@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="灰辰">
+<meta name="theme-color" content="#0B0F1A">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<title>宇宙中的灰辰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="assets/icon-180.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+</head>
+<body>
+  <div id="starfield" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <button id="logo" class="logo" aria-label="宇宙中的灰辰"></button>
+    <div class="topbar-right">
+      <button class="coin-pill" id="coin-pill" aria-label="拍貼機兌換幣"><span class="coin-ico"></span><b id="coin-count">0</b></button>
+      <button class="icon-btn" id="btn-settings" aria-label="設定"></button>
+    </div>
+  </header>
+
+  <main id="views">
+    <section class="view" id="view-lobby"></section>
+    <section class="view" id="view-ichiban" hidden></section>
+    <section class="view" id="view-booth" hidden></section>
+    <section class="view" id="view-oracle" hidden></section>
+    <section class="view" id="view-story" hidden></section>
+  </main>
+
+  <nav id="tabbar">
+    <button data-tab="lobby" class="active"><span class="tab-ico" data-ico="lobby"></span><small>大廳</small></button>
+    <button data-tab="ichiban"><span class="tab-ico" data-ico="ichiban"></span><small>一番賞</small></button>
+    <button data-tab="booth"><span class="tab-ico" data-ico="booth"></span><small>拍貼機</small></button>
+    <button data-tab="oracle"><span class="tab-ico" data-ico="oracle"></span><small>卜卦</small></button>
+    <button data-tab="story"><span class="tab-ico" data-ico="story"></span><small>故事館</small></button>
+  </nav>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <div id="flash-overlay"></div>
+
+  <div id="landing" class="landing" hidden>
+    <div class="landing-card">
+      <div class="landing-art" id="landing-art"></div>
+      <h1 id="landing-title">宇宙中的灰辰</h1>
+      <p class="landing-sub" id="landing-sub">HUICHEN × PENGUIN｜奇葩回憶博物館</p>
+      <ul class="landing-notes">
+        <li id="landing-save-note">抽獎、卜卦和調查進度會自動存在這支手機裡；設定裡可以下載或清除。</li>
+        <li>拍貼機會用到前鏡頭，照片只存在你的手機上，不會上傳。</li>
+        <li>之後如果又跳出鏡頭詢問，按「允許」就好。</li>
+      </ul>
+      <button class="btn btn-primary btn-lg" id="landing-go">全家集合！開啟完整體驗</button>
+      <button class="btn btn-ghost" id="landing-quiet">先安靜逛逛（畢竟我是文靜那一派的）</button>
+      <p class="landing-loading" id="landing-loading">正在連線宇宙時空管理局…</p>
+    </div>
+  </div>
+
+  <video id="masterCamVideo" playsinline muted autoplay></video>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
