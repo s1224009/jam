@@ -1,12 +1,14 @@
-// 前鏡頭管理：入站時先取得權限；只在拍貼機和宇宙特吉需要時打開，用完就關，避免鏡頭指示燈一直亮。
+// 前鏡頭管理：進入網站時就問一次權限，之後整次瀏覽都沿用同一條串流。
+// 不用的時候只「暫停」（關掉影像軌），不真的停止；iPhone Safari 只要串流被停止，下次打開就會再問一次。
 let stream = null;
 let simMode = false;
 const listeners = new Set();
 export function onCamChange(fn) { listeners.add(fn); }
 function emit() { listeners.forEach((fn) => fn(status())); }
 
-export function status() { return stream ? 'LIVE' : 'SIM'; }
-export function isSim() { return !stream; }
+function liveTracks() { return stream ? stream.getVideoTracks().filter((t) => t.readyState === 'live') : []; }
+export function status() { return liveTracks().some((t) => t.enabled) ? 'LIVE' : 'SIM'; }
+export function isSim() { return !liveTracks().length; }
 export function getStream() { return stream; }
 
 const CONSTRAINTS = [
@@ -14,9 +16,23 @@ const CONSTRAINTS = [
   { video: { facingMode: 'user' }, audio: false },
   { video: true, audio: false },
 ];
+let pending = null;
 
 export async function openCamera() {
-  if (stream && stream.getVideoTracks().some((t) => t.readyState === 'live')) return stream;
+  if (liveTracks().length) {
+    liveTracks().forEach((t) => { t.enabled = true; });
+    const v = document.getElementById('masterCamVideo');
+    if (v && v.srcObject !== stream) v.srcObject = stream;
+    if (v) v.play().catch(() => {});
+    emit();
+    return stream;
+  }
+  if (pending) return pending;
+  pending = request().finally(() => { pending = null; });
+  return pending;
+}
+
+async function request() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { simMode = true; emit(); return null; }
   for (const c of CONSTRAINTS) {
     try {
@@ -24,7 +40,7 @@ export async function openCamera() {
       simMode = false;
       const v = document.getElementById('masterCamVideo');
       if (v) { v.srcObject = stream; v.play().catch(() => {}); }
-      stream.getVideoTracks().forEach((t) => t.addEventListener('ended', () => { stream = null; emit(); }));
+      stream.getVideoTracks().forEach((t) => t.addEventListener('ended', () => { if (!liveTracks().length) { stream = null; emit(); } }));
       emit();
       return stream;
     } catch (e) {
@@ -35,18 +51,22 @@ export async function openCamera() {
   return null;
 }
 
+// 用完先暫停：影像軌關掉（大部分裝置的鏡頭燈會熄），但權限和串流留著，下次打開不會再問
 export function closeCamera() {
-  if (stream) stream.getTracks().forEach((t) => t.stop());
-  stream = null;
-  const v = document.getElementById('masterCamVideo');
-  if (v) v.srcObject = null;
+  liveTracks().forEach((t) => { t.enabled = false; });
   emit();
 }
 
-// 入站時先問一次權限，然後立刻關掉
+// 進入網站時問一次權限，拿到後立刻暫停；已經被拒絕過就不再問
 export async function warmUpPermission() {
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const p = await navigator.permissions.query({ name: 'camera' });
+      if (p.state === 'denied') return false;
+    }
+  } catch (e) { /* Safari 舊版不支援查詢，直接問 */ }
   const s = await openCamera();
-  if (s) setTimeout(closeCamera, 300);
+  if (s) closeCamera();
   return !!s;
 }
 
